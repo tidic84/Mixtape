@@ -9,6 +9,20 @@ use serde_json::Value;
 
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
+/// Moteur JavaScript dont yt-dlp a besoin pour déchiffrer les flux YouTube (signature et
+/// paramètre « n ») : le deno livré dans `bin`, sinon node s'il est installé.
+pub fn js_runtime(bin: &Path) -> String {
+    let deno = bin.join("deno.exe");
+    if deno.exists() { format!("deno:{}", deno.display()) } else { "node".into() }
+}
+
+/// Commande yt-dlp prête à l'emploi (moteur JavaScript, sans fenêtre console).
+pub fn ytdlp(bin: &Path) -> Command {
+    let mut c = Command::new(bin.join("yt-dlp.exe"));
+    c.arg("--js-runtimes").arg(js_runtime(bin)).creation_flags(CREATE_NO_WINDOW);
+    c
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Track {
     pub title: String,
@@ -42,11 +56,10 @@ fn to_track(e: &Value) -> Option<Track> {
 pub fn search(bin: &Path, query: &str, extra: &[String]) -> Result<Vec<Track>, String> {
     let q = query.trim();
     let target = if q.starts_with("http") { q.to_string() } else { format!("ytsearch20:{q}") };
-    let out = Command::new(bin.join("yt-dlp.exe"))
+    let out = ytdlp(bin)
         .args(["-J", "--flat-playlist", "--no-warnings", "--playlist-end", "300"])
         .args(extra)
         .arg(&target)
-        .creation_flags(CREATE_NO_WINDOW)
         .output()
         .map_err(|e| format!("yt-dlp : {e}"))?;
     if !out.status.success() {
@@ -70,11 +83,10 @@ pub fn fmt_time(sec: Option<f64>) -> String {
 /// Essaie d'obtenir le flux audio d'une vidéo connue : vérifie que YouTube accepte
 /// la lecture avec les cookies choisis. Renvoie le message d'erreur de yt-dlp sinon.
 pub fn test_playback(bin: &Path, extra: &[String]) -> Result<(), String> {
-    let out = Command::new(bin.join("yt-dlp.exe"))
+    let out = ytdlp(bin)
         .args(["--no-warnings", "-f", "bestaudio", "-g"])
         .args(extra)
         .arg("https://www.youtube.com/watch?v=A2VpR8HahKc")
-        .creation_flags(CREATE_NO_WINDOW)
         .output()
         .map_err(|e| format!("yt-dlp : {e}"))?;
     if out.status.success() {

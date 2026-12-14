@@ -358,7 +358,16 @@ impl App {
     }
 
     fn apply_cookies(&self) {
-        self.mpv_cmd(json!(["set_property", "ytdl-raw-options", self.lib.cookies.mpv_raw_options()]));
+        // Options du yt-dlp lancé par mpv : cookies + moteur JavaScript (entre [] : le chemin
+        // peut contenir des caractères spéciaux pour la liste clé=valeur de mpv).
+        let mut opts = self.lib.cookies.mpv_raw_options();
+        if let Some(bin) = &self.bin {
+            if !opts.is_empty() {
+                opts.push(',');
+            }
+            opts.push_str(&format!("js-runtimes=[{}]", search::js_runtime(bin)));
+        }
+        self.mpv_cmd(json!(["set_property", "ytdl-raw-options", opts]));
     }
 
     fn apply_filters(&self) {

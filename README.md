@@ -31,18 +31,18 @@ Design inspiré de [Swiftify](https://github.com/swiftify-org/swiftify) (Materia
 ## Installation
 
 1. Télécharge le zip de la [dernière release](../../releases/latest) et décompresse-le.
-2. Lance `Mixtape.exe` (le dossier `bin` avec `mpv.exe` et `yt-dlp.exe` doit rester à côté).
+2. Lance `Mixtape.exe` (le dossier `bin` avec `mpv.exe`, `yt-dlp.exe` et `deno.exe` doit rester à côté).
 3. Si YouTube répond « Sign in to confirm you're not a bot », va dans **Paramètres → Accès à YouTube** et choisis le navigateur où tu es connecté à YouTube (Firefox est le plus fiable), puis **Tester**.
 
 Tes données (likes, playlists, réglages) sont dans `%APPDATA%\Mixtape\library.json`.
 
-Mettre à jour yt-dlp de temps en temps : `bin\yt-dlp.exe -U`.
+Mettre à jour yt-dlp de temps en temps : `bin\yt-dlp.exe -U` (si la lecture échoue avec « Requested format is not available », c'est souvent qu'il est trop ancien : `bin\yt-dlp.exe --update-to nightly`).
 
 ## Compiler
 
 - Rust ≥ 1.95 (`rustup update`), Windows 10/11 + outils MSVC.
 - `cargo build --release`
-- Place `mpv.exe` ([builds shinchiro](https://github.com/shinchiro/mpv-winbuild-cmake/releases)) et `yt-dlp.exe` ([releases](https://github.com/yt-dlp/yt-dlp/releases)) dans un dossier `bin` à côté de l'exécutable ou dans un dossier parent.
+- Place `mpv.exe` ([builds shinchiro](https://github.com/shinchiro/mpv-winbuild-cmake/releases)) `yt-dlp.exe` ([releases](https://github.com/yt-dlp/yt-dlp/releases)) et `deno.exe` ([releases](https://github.com/denoland/deno/releases), moteur JavaScript dont yt-dlp a besoin pour YouTube ; à défaut, Node.js installé) dans un dossier `bin` à côté de l'exécutable ou dans un dossier parent.
 
 Tests sans souris : `mixtape.exe --autotest "<recherche>" <dossier>` (parcours de lecture avec captures), `"@tour <recherche>"` (toutes les vues), `"@import <lien>|<fichier>"`, `@restore`, `@settings`, `"@mesure <recherche>"`. Bibliothèque de test isolée, volume à 0.
 

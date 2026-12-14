@@ -9,9 +9,7 @@
 //! 2. Chaque titre est retrouvé sur YouTube (recherches yt-dlp groupées par lots) et le
 //!    meilleur résultat est choisi selon la durée, la chaîne et le titre.
 
-use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{mpsc, Arc};
 
@@ -19,7 +17,6 @@ use serde_json::Value;
 
 use crate::search::Track;
 
-const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 const UA: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Mixtape/0.2";
 
 #[derive(Clone, Debug)]
@@ -475,11 +472,10 @@ pub fn start_matching(bin: PathBuf, cookies: Vec<String>, cols: Vec<Collection>,
                 .iter()
                 .map(|(_, _, t)| format!("ytsearch5:{} {}", first_artist(&t.artist), strip_feat(&t.title)))
                 .collect();
-            let out = Command::new(bin.join("yt-dlp.exe"))
+            let out = crate::search::ytdlp(&bin)
                 .args(["--no-warnings", "--ignore-errors", "-J", "--flat-playlist"])
                 .args(&cookies)
                 .args(&queries)
-                .creation_flags(CREATE_NO_WINDOW)
                 .output();
             let out = match out {
                 Ok(o) => o,
